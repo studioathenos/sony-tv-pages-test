@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="background:#063; color:#fff; font-family:monospace; font-size:16px; line-height:1.5;">
+<div id="out">PLAIN STATIC HTML LOADED ON SONY TV</div>
+<script>
+  var lines = [];
+  function add(label, val) { lines.push(label + '=' + val); }
+  add('location.href', location.href);
+  add('location.origin', location.origin);
+  add('document.referrer', document.referrer || '(empty)');
+  add('navigator.userAgent', navigator.userAgent);
+  document.getElementById('out').innerHTML += '<br>' + lines.join('<br>');
+</script>
+</body>
+</html>
