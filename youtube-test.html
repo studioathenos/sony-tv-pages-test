@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sony YouTube Test</title>
+</head>
+<body style="background:#063; color:#fff; font-family:monospace; font-size:16px; line-height:1.5;">
+
+<div id="status">LOADING YOUTUBE IFRAME API...</div>
+<div id="player" style="width:480px; height:270px; background:#000; margin:10px 0;"></div>
+<div id="log" style="white-space:pre-wrap; border-top:1px solid #fff; padding-top:10px;"></div>
+
+<script>
+  // location.origin is reported as undefined on this TV's browser (Presto 12.50).
+  // We do NOT rely on it. The real public origin of this page is hardcoded below,
+  // since we know it from the GitHub Pages URL itself.
+  var KNOWN_ORIGIN = 'https://studioathenos.github.io';
+
+  var logDiv = document.getElementById('log');
+  var statusDiv = document.getElementById('status');
+
+  function logLine(msg) {
+    var line = '[' + new Date().toISOString().substr(11,8) + '] ' + msg;
+    logDiv.innerHTML += line + '<br>';
+  }
+
+  var STATE_NAMES = {
+    '-1': 'UNSTARTED',
+    '0': 'ENDED',
+    '1': 'PLAYING',
+    '2': 'PAUSED',
+    '3': 'BUFFERING',
+    '5': 'CUED'
+  };
+
+  var ERROR_NAMES = {
+    '2': '2 - invalid parameter',
+    '5': '5 - HTML5 player error',
+    '100': '100 - video not found',
+    '101': '101 - embedding not allowed by video owner',
+    '150': '150 - embedding not allowed by video owner',
+    '153': '153 - HTTP Referer header or equivalent API client identification missing'
+  };
+
+  function onYouTubeIframeAPIReady() {
+    logLine('onYouTubeIframeAPIReady fired');
+    statusDiv.innerHTML = 'CREATING PLAYER...';
+    try {
+      new YT.Player('player', {
+        videoId: 'jNQXAC9IVRw',
+        playerVars: {
+          enablejsapi: 1,
+          origin: KNOWN_ORIGIN
+        },
+        events: {
+          onReady: function(e) {
+            logLine('onReady fired');
+            statusDiv.innerHTML = 'PLAYER READY';
+          },
+          onStateChange: function(e) {
+            var name = STATE_NAMES[String(e.data)] || ('unknown (' + e.data + ')');
+            logLine('onStateChange: ' + e.data + ' = ' + name);
+            statusDiv.innerHTML = 'STATE: ' + name;
+          },
+          onError: function(e) {
+            var name = ERROR_NAMES[String(e.data)] || ('unknown (' + e.data + ')');
+            logLine('onError: ' + name);
+            statusDiv.innerHTML = 'ERROR: ' + name;
+          }
+        }
+      });
+    } catch (ex) {
+      logLine('EXCEPTION creating player: ' + ex);
+      statusDiv.innerHTML = 'EXCEPTION — see log';
+    }
+  }
+
+  logLine('Page script running. KNOWN_ORIGIN=' + KNOWN_ORIGIN);
+  logLine('document.referrer=' + (document.referrer || '(empty)'));
+
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = function() { logLine('FAILED to load https://www.youtube.com/iframe_api script'); };
+  document.body.appendChild(tag);
+</script>
+
+</body>
+</html>
